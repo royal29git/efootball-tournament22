@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101914">
+  <title>eFootball Tournament Hub</title>
+  <style>
+    :root {
+      --bg: #101914;
+      --panel: #18231d;
+      --panel-2: #202e26;
+      --line: #34483b;
+      --text: #f2f6f0;
+      --muted: #a9b8ac;
+      --lime: #c7f36b;
+      --gold: #f0c66a;
+      --red: #f08c84;
+      --green: #8dd5a2;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 90% 0%, rgba(137,187,90,.12), transparent 34%), var(--bg);
+      color: var(--text);
+      font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 26px 20px 56px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:18px; margin-bottom:28px; }
+    .brand { display:flex; align-items:center; gap:13px; min-width:0; }
+    .brand-mark { width:44px; height:44px; border-radius:14px; display:grid; place-items:center; background:var(--lime); color:#172116; font-weight:1000; font-size:18px; letter-spacing:-1px; }
+    .eyebrow { color:var(--lime); text-transform:uppercase; letter-spacing:.19em; font-size:10px; font-weight:900; }
+    h1 { margin:1px 0 0; font-size:clamp(20px,4vw,29px); line-height:1.12; letter-spacing:-.04em; }
+    .live-pill { display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:999px; padding:8px 12px; color:var(--muted); font-size:12px; white-space:nowrap; }
+    .live-dot { width:7px; height:7px; background:var(--green); border-radius:50%; box-shadow:0 0 0 4px rgba(141,213,162,.1); }
+    .hero { display:grid; grid-template-columns:1.4fr .6fr; gap:16px; margin-bottom:18px; }
+    .hero-main { position:relative; overflow:hidden; min-height:190px; padding:28px; border:1px solid #405743; border-radius:24px; background:linear-gradient(115deg, #263b2d, #1a2a20 68%, #263c2a); }
+    .hero-main:after { content:"⚽"; position:absolute; right:5%; bottom:-53px; font-size:190px; opacity:.075; transform:rotate(-18deg); pointer-events:none; }
+    .hero-main h2 { max-width:560px; margin:8px 0 10px; font-size:clamp(28px,5vw,44px); line-height:1.02; letter-spacing:-.055em; }
+    .hero-main p { max-width:550px; color:#c0cec1; margin:0; }
+    .hero-side { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .stat { border:1px solid var(--line); background:var(--panel); border-radius:20px; padding:19px; display:flex; flex-direction:column; justify-content:space-between; min-height:90px; }
+    .stat span { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.1em; font-weight:800; }
+    .stat strong { font-size:31px; letter-spacing:-.05em; line-height:1.1; }
+    .layout { display:grid; grid-template-columns:320px minmax(0,1fr); gap:18px; align-items:start; }
+    .panel { border:1px solid var(--line); background:rgba(24,35,29,.92); border-radius:var(--radius); padding:20px; min-width:0; }
+    .panel-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
+    .panel h3 { margin:0; font-size:16px; letter-spacing:-.02em; }
+    .subtle { color:var(--muted); font-size:12px; }
+    textarea, input, select { width:100%; border:1px solid #425747; background:#111b15; border-radius:10px; color:var(--text); padding:11px 12px; font:inherit; outline:none; }
+    textarea { min-height:250px; resize:vertical; line-height:1.65; }
+    textarea:focus, input:focus, select:focus { border-color:var(--lime); box-shadow:0 0 0 3px rgba(199,243,107,.12); }
+    button { border:0; border-radius:11px; min-height:42px; padding:10px 14px; font:700 13px/1.2 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; cursor:pointer; transition:transform .12s ease, filter .12s ease; }
+    button:active { transform:scale(.98); }
+    button:focus-visible { outline:3px solid rgba(199,243,107,.6); outline-offset:2px; }
+    .primary { background:var(--lime); color:#172116; }
+    .secondary { background:#293b2f; color:var(--text); border:1px solid #405646; }
+    .quiet { background:transparent; border:1px solid var(--line); color:var(--muted); }
+    .danger { color:#ffc0ba; border:1px solid #744541; background:#382422; }
+    .full { width:100%; }
+    .button-row { display:flex; gap:9px; margin-top:12px; }
+    .button-row > * { flex:1; }
+    .hint { margin:12px 0 0; color:var(--muted); font-size:11px; }
+    .section-title { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:4px 0 14px; }
+    .section-title h2 { margin:0; font-size:22px; letter-spacing:-.04em; }
+    .section-title p { margin:3px 0 0; color:var(--muted); font-size:12px; }
+    .rounds { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .round { border:1px solid var(--line); background:rgba(24,35,29,.72); border-radius:17px; padding:14px; min-width:0; }
+    .round-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:11px; }
+    .round-head h3 { margin:0; font-size:13px; }
+    .round-tag { color:var(--muted); font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; }
+    .match { border:1px solid #34483b; background:#111b15; border-radius:13px; padding:11px; margin-top:9px; }
+    .match:first-of-type { margin-top:0; }
+    .match-top { display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:8px; }
+    .match-label { color:var(--muted); font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; }
+    .status { font-size:10px; color:var(--muted); }
+    .status.done { color:var(--green); }
+    .status.bye { color:var(--gold); }
+    .team-line { display:flex; align-items:center; gap:8px; min-height:27px; }
+    .team-name { flex:1; min-width:0; overflow-wrap:anywhere; font-size:13px; font-weight:700; }
+    .team-name.placeholder { color:#708176; font-weight:500; font-style:italic; }
+    .score { color:var(--lime); font-size:13px; font-weight:900; min-width:18px; text-align:right; }
+    .divider { border-top:1px solid #293a2e; margin:4px 0; }
+    .score-form { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+    .score-form label { display:block; color:var(--muted); font-size:10px; margin-bottom:4px; }
+    .score-form input { padding:8px; min-height:37px; text-align:center; }
+    .score-form .penalty-wrap, .score-form button { grid-column:1/-1; }
+    .score-form .penalty-wrap { display:none; }
+    .score-form .penalty-wrap.show { display:block; }
+    .score-form select { min-height:38px; padding:7px; }
+    .score-form button { min-height:36px; }
+    .empty-state { border:1px dashed #425747; border-radius:14px; padding:22px; color:var(--muted); text-align:center; font-size:13px; grid-column:1/-1; }
+    .champion { display:none; padding:19px; margin-top:14px; border-radius:17px; border:1px solid #8d753b; background:linear-gradient(110deg,rgba(240,198,106,.16),rgba(240,198,106,.04)); }
+    .champion.show { display:flex; align-items:center; gap:14px; }
+    .trophy { width:46px; height:46px; flex:0 0 46px; display:grid; place-items:center; background:rgba(240,198,106,.16); border-radius:14px; font-size:24px; }
+    .champion small { display:block; color:var(--gold); text-transform:uppercase; letter-spacing:.13em; font-weight:900; font-size:10px; }
+    .champion strong { display:block; font-size:20px; letter-spacing:-.03em; }
+    .champion span { color:var(--muted); font-size:11px; }
+    .standings { margin-top:18px; }
+    .table-wrap { width:100%; overflow-x:auto; border:1px solid #293a2e; border-radius:12px; }
+    .standings-table { width:100%; border-collapse:collapse; min-width:650px; font-size:12px; }
+    .standings-table th, .standings-table td { padding:10px 9px; border-bottom:1px solid #293a2e; text-align:center; white-space:nowrap; }
+    .standings-table th { color:var(--muted); background:#111b15; font-size:10px; text-transform:uppercase; letter-spacing:.07em; }
+    .standings-table th:nth-child(2), .standings-table td:nth-child(2) { text-align:left; }
+    .standings-table tbody tr:last-child td { border-bottom:0; }
+    .standings-table tbody tr:first-child td:first-child { color:var(--gold); font-weight:900; }
+    .standings-table .player-cell { font-weight:800; }
+    .standings-table .points-cell { color:var(--lime); font-weight:900; }
+    .table-note { margin:9px 0 0; color:var(--muted); font-size:11px; }
+    .results { margin-top:18px; }
+    .results-list { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .result-row { display:flex; justify-content:space-between; gap:12px; padding:10px 12px; border-radius:10px; background:#111b15; border:1px solid #293a2e; font-size:12px; }
+    .result-row span:first-child { min-width:0; overflow-wrap:anywhere; }
+    .result-row strong { color:var(--lime); white-space:nowrap; }
+    .notice { min-height:19px; color:var(--gold); font-size:11px; margin-top:10px; }
+    .tournament-clock { margin:0 0 14px; padding:12px 14px; border:1px solid #52613c; border-radius:13px; background:rgba(199,243,107,.07); color:var(--muted); font-size:12px; }
+    .tournament-clock strong { color:var(--lime); }
+    .forfeit-form { display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:10px; align-items:end; }
+    .forfeit-form label { display:block; color:var(--muted); font-size:10px; margin-bottom:4px; }
+    .forfeit-form select { min-height:38px; padding:7px; }
+    .forfeit-form button { min-height:38px; }
+    .host-box { margin-top:16px; padding:14px; border:1px dashed #52613c; border-radius:13px; background:rgba(199,243,107,.05); }
+    .host-box .button-row { margin-top:9px; }
+    .host-box input + input { margin-top:8px; }
+    body:not(.is-host) .host-only { display:none !important; }
+    .forfeit-note { color:var(--gold); font-size:10px; margin-top:7px; }
+    footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; color:#748579; font-size:11px; margin-top:22px; }
+    @media (max-width:900px) { .layout { grid-template-columns:1fr; } .roster-panel { order:0; } .tournament-panel { order:1; } .hero { grid-template-columns:1fr; } .hero-side { grid-template-columns:repeat(4,1fr); } }
+    @media (max-width:620px) { .shell { padding:18px 12px 38px; } header { margin-bottom:18px; } .live-pill { font-size:0; padding:10px; } .hero-main { padding:22px; } .hero-side { grid-template-columns:repeat(2,1fr); } .stat { min-height:77px; padding:13px; } .stat strong { font-size:25px; } .rounds { grid-template-columns:1fr; } .panel { padding:15px; } .results-list { grid-template-columns:1fr; } .section-title { align-items:flex-start; flex-direction:column; } }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition:none !important; scroll-behavior:auto !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell" id="tournament-app">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">eF</div>
+        <div><div class="eyebrow">Matchday management</div><h1>eFootball Tournament Hub</h1></div>
+      </div>
+      <div class="live-pill"><span class="live-dot"></span><span id="save-status">Connecting…</span></div>
+    </header>
+
+    <section class="hero" aria-label="Tournament overview">
+      <div class="hero-main">
+        <div class="eyebrow">The road to the trophy</div>
+        <h2>One bracket.<br>One champion.</h2>
+        <p>Play the league over four weeks, record scores and qualify for the knockout stage in week 5.</p>
+      </div>
+      <div class="hero-side">
+        <div class="stat"><span>Players</span><strong id="player-count">11</strong></div>
+        <div class="stat"><span>Matches played</span><strong id="played-count">0</strong></div>
+        <div class="stat"><span>League matches left</span><strong id="remaining-count">55</strong></div>
+        <div class="stat"><span>Status</span><strong id="tournament-status" style="font-size:18px">Not started</strong></div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside class="panel roster-panel">
+        <div class="panel-head"><h3>🏟️ Player list</h3><span class="subtle" id="roster-caption">11 entrants</span></div>
+        <label class="subtle" for="players-input">Add or edit players — one name per line</label>
+        <textarea id="players-input" spellcheck="false" aria-label="Tournament players"></textarea>
+        <div class="button-row host-only"><button class="secondary" id="save-players" type="button">Save player list</button></div>
+        <p class="hint">Names are kept exactly as entered. Duplicate names are automatically removed.</p>
+        <div class="host-box">
+          <label class="subtle" for="host-email">🔒 Host login</label>
+          <div id="login-out">
+            <input id="host-email" type="email" autocomplete="username" spellcheck="false" placeholder="Host email">
+            <input id="host-pass" type="password" autocomplete="current-password" placeholder="Password">
+            <div class="button-row"><button class="secondary" id="login-btn" type="button">Log in as host</button></div>
+          </div>
+          <div id="login-in" hidden>
+            <div class="subtle" id="host-who"></div>
+            <div class="button-row"><button class="quiet" id="logout-btn" type="button">Log out</button></div>
+          </div>
+          <p class="hint" id="host-hint"></p>
+        </div>
+        <div class="button-row host-only"><button class="primary full" id="draw-button" type="button">📅 Start tournament (host only)</button></div>
+        <div class="button-row host-only"><button class="secondary full" id="pause-button" type="button">⏸ Pause tournament (host only)</button></div>
+        <div class="button-row host-only"><button class="quiet full" id="reset-button" type="button">Reset bracket</button></div>
+        <div class="notice" id="notice" role="status" aria-live="polite"></div>
+        <p class="hint">Starting creates a fixed, balanced round-robin with matchdays spaced across the first four weeks. Each player meets every other player once and nothing is shuffled: the fixtures follow the order of the names in the list, so the same list always gives the same matches. The knockout (week 5) stays empty until all league fixtures are settled.</p>
+      </aside>
+
+      <section class="tournament-panel" aria-label="Tournament bracket">
+        <div class="section-title">
+          <div><h2>5-week match schedule</h2><p id="bracket-caption">Save your player list, then start the tournament.</p></div>
+          <span class="round-tag">League stage</span>
+        </div>
+        <div class="tournament-clock" id="tournament-clock" aria-live="polite">The whole tournament lasts <strong>5 weeks</strong> from the start: league on Days 1–28, quarter-finals on Days 29–31, semi-finals on Days 32–33 and the final on Days 34–35.</div>
+        <div id="matchdays" class="rounds">
+          <div class="empty-state">Your league matchdays (Days 1–28) will appear here after the tournament starts.</div>
+        </div>
+        <section class="standings" aria-label="Knockout stage">
+          <div class="section-title">
+            <div><h2>Knockout stage</h2><p id="knockout-caption">The knockout bracket stays empty until every matchday fixture is completed.</p></div>
+            <span class="round-tag">Top 8 qualify</span>
+          </div>
+          <div id="knockout-rounds" class="rounds">
+            <div class="empty-state">Knockout fixtures have not been generated yet.</div>
+          </div>
+        </section>
+        <div class="champion" id="champion" aria-live="polite">
+          <div class="trophy" aria-hidden="true">🏆</div>
+          <div><small>Tournament champion</small><strong id="champion-name"></strong><span>Congratulations on winning the eFootball tournament.</span></div>
+        </div>
+        <section class="panel standings">
+          <div class="panel-head"><h3>🏅 Player rankings</h3><span class="subtle" id="standings-caption">Ranked by points</span></div>
+          <div class="table-wrap">
+            <table class="standings-table" aria-label="Tournament player rankings">
+              <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">MP</th><th scope="col">W</th><th scope="col">D</th><th scope="col">L</th><th scope="col">GF</th><th scope="col">GA</th><th scope="col">GD</th><th scope="col">Pts</th></tr></thead>
+              <tbody id="standings-body"><tr><td colspan="10">Rankings will appear here.</td></tr></tbody>
+            </table>
+          </div>
+          <p class="table-note">MP = matches played · GF = goals for · GA = goals against · GD = goal difference. Win = 3 points; draw = 1 point each; loss = 0. The table counts league matches only; a drawn knockout match is decided on penalties.</p>
+        </section>
+        <section class="panel results">
+          <div class="panel-head"><h3>📋 Completed results</h3><span class="subtle" id="results-caption">No matches yet</span></div>
+          <div class="results-list" id="results-list"><div class="subtle">Results will appear here as you enter scores.</div></div>
+        </section>
+      </section>
+    </div>
+    <footer><span>eFootball Tournament Hub · 5-week tournament</span><span>Matchdays are scheduled in advance · scores and rankings are live for everyone.</span></footer>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+(() => {
+  // Five-week plan (35 days): league Days 1–28, quarter-finals Days 29–31,
+  // semi-finals Days 32–33, final Days 34–35.
+  const TOTAL_DAYS = 35, LEAGUE_DAYS = 28, KO_RANGES = [[29,31],[32,33],[34,35]];
+  const DEFAULT_PLAYERS = ['Lafleur','jabir','prince','Mr legebere','Mr barry','Dayo','David','Avid','Niyi','Micheal','SOD'];
+  const $ = id => document.getElementById(id);
+
+  // ---- Shared live storage (Firebase): everyone reads the same tournament, only the host can write ----
+  const firebaseConfig = {
+    apiKey: "AIzaSyAqMkeyjVBE89r7eN-CKkcdHEcgcGUaqFg",
+    authDomain: "efootball-hub-abcfe.firebaseapp.com",
+    databaseURL: "https://efootball-hub-abcfe-default-rtdb.firebaseio.com",
+    projectId: "efootball-hub-abcfe",
+    storageBucket: "efootball-hub-abcfe.firebasestorage.app",
+    messagingSenderId: "198992590833",
+    appId: "1:198992590833:web:b80ba7eab8a23d7552b650"
+  };
+  let db=null, auth=null, serverOffset=0, isHost=false, loaded=false;
+  try { firebase.initializeApp(firebaseConfig); db=firebase.database(); auth=firebase.auth(); }
+  catch(e) { console.error('Firebase failed to start',e); }
+  const nowMs=()=>Date.now()+serverOffset; // server-corrected time so every device agrees on the day
+  let state = { players:[...DEFAULT_PLAYERS], schedule:null, results:{}, knockoutResults:{}, startedAt:null, pausedAt:null };
+
+  function cleanNames(names) {
+    const seen = new Set();
+    return names.map(n => String(n).trim()).filter(n => {
+      if (!n) return false;
+      const k = n.toLocaleLowerCase();
+      if (seen.has(k)) return false;
+      seen.add(k); return true;
+    });
+  }
+  function esc(v) {
+    return String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function persist() {
+    if(!db||!isHost) return;
+    db.ref('tournament/state').set(JSON.stringify(state))
+      .then(()=>{ $('save-status').textContent='Live · saved for everyone'; })
+      .catch(()=>{ $('save-status').textContent='Not saved'; $('notice').textContent='Could not save. Only the host account can change the tournament. Log in as host.'; });
+  }
+  function applyRemote(str) {
+    let s=null;
+    try { s=str?JSON.parse(str):null; } catch(_) {}
+    state={players:[...DEFAULT_PLAYERS],schedule:null,results:{},knockoutResults:{},startedAt:null,pausedAt:null};
+    if(s && Array.isArray(s.players)) {
+      const names=cleanNames(s.players); if(names.length) state.players=names;
+      state.schedule=Array.isArray(s.schedule)?s.schedule:null;
+      state.results=s.results||{};
+      state.knockoutResults=s.knockoutResults||{};
+      state.startedAt=Number.isFinite(s.startedAt)?s.startedAt:null;
+      state.pausedAt=state.startedAt&&Number.isFinite(s.pausedAt)?s.pausedAt:null;
+    }
+  }
+
+  // Circle scheduling: every player meets every other player once.
+  function makeSchedule(names) {
+    const roster=[...names]; // fixed order: fixtures follow the order of the player list, no shuffling
+    if(roster.length%2) roster.push(null); // bye slot only when the player count is odd
+    const rounds=[];
+    for(let r=0;r<roster.length-1;r++) {
+      const fixtures=[];
+      for(let i=0;i<roster.length/2;i++) {
+        let a=roster[i], b=roster[roster.length-1-i];
+        if(i===0 && r%2) [a,b]=[b,a]; // alternate the fixed seat so the first-listed side is shared fairly
+        if(a && b) fixtures.push({id:`g${r+1}-m${fixtures.length+1}`,a,b});
+      }
+      rounds.push(fixtures);
+      const fixed=roster[0], rest=roster.slice(1);
+      rest.unshift(rest.pop());
+      roster.splice(0,roster.length,fixed,...rest);
+    }
+    // Space the league matchdays evenly across the league weeks (Days 1–28); the knockout follows in week 5.
+    const days=[];
+    rounds.forEach((fixtures,i)=>{
+      const day=1+Math.floor(i*LEAGUE_DAYS/rounds.length), last=days[days.length-1];
+      if(last&&last.day===day) last.fixtures.push(...fixtures); else days.push({day,fixtures:[...fixtures]});
+    });
+    return days;
+  }
+  function groupMatch(id) {
+    for(const day of (state.schedule||[])) {
+      const m=day.fixtures.find(x=>x.id===id);
+      if(m) return m;
+    }
+    return null;
+  }
+  function groupPlayed(id) { return !!state.results[id]; }
+  function allGroupDone() {
+    return !!state.schedule && state.schedule.every(d=>d.fixtures.every(m=>groupPlayed(m.id)));
+  }
+  function standingsData() {
+    const rows=new Map(state.players.map(name=>[name,{name,played:0,wins:0,draws:0,losses:0,gf:0,ga:0,points:0}]));
+    for(const day of state.schedule||[]) for(const m of day.fixtures) {
+      const r=state.results[m.id]; if(!r) continue;
+      const a=rows.get(m.a), b=rows.get(m.b); if(!a||!b) continue;
+      a.played++; b.played++;
+      if(r.forfeitWinner) {
+        const winner=r.forfeitWinner==='a'?a:b, loser=r.forfeitWinner==='a'?b:a;
+        winner.wins++; winner.points+=3; loser.losses++;
+      } else {
+        a.gf+=r.aScore; a.ga+=r.bScore; b.gf+=r.bScore; b.ga+=r.aScore;
+        if(r.aScore===r.bScore){a.draws++;b.draws++;a.points++;b.points++;}
+        else if(r.aScore>r.bScore){a.wins++;a.points+=3;b.losses++;}
+        else{b.wins++;b.points+=3;a.losses++;}
+      }
+    }
+    return [...rows.values()].map(x=>({...x,gd:x.gf-x.ga}))
+      .sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf||b.wins-a.wins||a.name.localeCompare(b.name));
+  }
+  function renderStandings() {
+    const rows=standingsData();
+    $('standings-body').innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td class="player-cell">${esc(r.name)}</td><td>${r.played}</td><td>${r.wins}</td><td>${r.draws}</td><td>${r.losses}</td><td>${r.gf}</td><td>${r.ga}</td><td>${r.gd>0?'+':''}${r.gd}</td><td class="points-cell">${r.points}</td></tr>`).join('');
+    $('standings-caption').textContent=`${rows.length} players · league-stage table`;
+  }
+  function matchCard(m, knockout=false, roundName='') {
+    const id=m.id, result=knockout?state.knockoutResults[id]:state.results[id];
+    const done=!!result;
+    const winner=result?(result.forfeitWinner?(result.forfeitWinner==='a'?m.a:m.b):
+      result.aScore>result.bScore?m.a:result.bScore>result.aScore?m.b:
+      result.penaltyWinner?(result.penaltyWinner==='a'?m.a:m.b):null):null;
+    const status=done?(result.forfeitWinner?'FORFEIT · completed':'Completed'):'Ready to play';
+    let form='';
+    if(!done && m.a && m.b && isHost) {
+      form=`<form class="score-form" data-score="${id}" data-knockout="${knockout}">
+        <div><label for="${id}-a">${esc(m.a)} score</label><input id="${id}-a" name="aScore" type="number" min="0" max="99" step="1" required></div>
+        <div><label for="${id}-b">${esc(m.b)} score</label><input id="${id}-b" name="bScore" type="number" min="0" max="99" step="1" required></div>
+        ${knockout?`<div class="penalty-wrap"><label for="${id}-p">If level, penalty winner</label><select id="${id}-p" name="penaltyWinner"><option value="">Choose winner</option><option value="a">${esc(m.a)}</option><option value="b">${esc(m.b)}</option></select></div>`:''}
+        <button class="secondary" type="submit">Submit final score</button>
+      </form>
+      <form class="forfeit-form" data-forfeit="${id}" data-knockout="${knockout}">
+        <div><label for="${id}-absent">If a player does not show, select the absent player</label>
+        <select id="${id}-absent" name="absent"><option value="">Select absent player</option><option value="a">${esc(m.a)}</option><option value="b">${esc(m.b)}</option></select></div>
+        <button class="danger" type="submit">Award forfeit</button>
+      </form>`;
+    }
+    const line=(name,side)=>`<div class="team-line"><span class="team-name">${esc(name)}</span><span class="score">${done&&!result.forfeitWinner?(side==='a'?result.aScore:result.bScore):''}</span></div>`;
+    const forfeitNote=done&&result.forfeitWinner?`<div class="forfeit-note">${esc(result.absentPlayer|| (result.forfeitWinner==='a'?m.b:m.a))} forfeited. ${esc(winner)} ${knockout?'advances':'is awarded the win'}.</div>`:'';
+    const extra=knockout&&done&&!result.forfeitWinner&&result.aScore===result.bScore?`<div class="forfeit-note">Penalty winner: ${esc(winner||'')}</div>`:'';
+    return `<article class="match"><div class="match-top"><span class="match-label">${esc(roundName||'Fixture')}</span><span class="status ${done?'done':''}">${status}</span></div>${line(m.a,'a')}<div class="divider"></div>${line(m.b,'b')}${form}${forfeitNote}${extra}</article>`;
+  }
+  let shownDay=null;
+  const nowT=()=>state.pausedAt||nowMs(); // the tournament clock stands still while paused
+  function currentDay() {
+    return state.startedAt?Math.min(TOTAL_DAYS,Math.floor((nowT()-state.startedAt)/86400000)+1):1;
+  }
+  function renderMatchdays() {
+    const root=$('matchdays'); root.innerHTML='';
+    if(!state.schedule){root.innerHTML='<div class="empty-state">Your league matchdays (Days 1–28) will appear here after the tournament starts.</div>';return;}
+    const today=currentDay(); shownDay=today;
+    state.schedule.filter(d=>d.day<=today).forEach(day=>{
+      const section=document.createElement('section'); section.className='round';
+      const done=day.fixtures.filter(m=>groupPlayed(m.id)).length;
+      section.innerHTML=`<div class="round-head"><h3>Day ${day.day}</h3><span class="round-tag">${done}/${day.fixtures.length} completed</span></div>${day.fixtures.map((m,i)=>matchCard(m,false,`Day ${day.day} · Match ${i+1}`)).join('')}`;
+      root.appendChild(section);
+    });
+    const hidden=state.schedule.filter(d=>d.day>today);
+    if(hidden.length) {
+      const note=document.createElement('div'); note.className='empty-state';
+      note.textContent=`${hidden.length} more matchday${hidden.length===1?'':'s'} to come · the next one unlocks automatically on Day ${hidden[0].day}.`;
+      root.appendChild(note);
+    }
+  }
+  function knockoutWinner(round,index) {
+    const id=`k${round}-m${index}`, m=knockoutMatch(round,index);
+    if(!m.a||!m.b) return m.a||m.b||null;
+    const r=state.knockoutResults[id]; if(!r)return null;
+    if(r.forfeitWinner)return r.forfeitWinner==='a'?m.a:m.b;
+    if(r.aScore>r.bScore)return m.a;if(r.bScore>r.aScore)return m.b;
+    return r.penaltyWinner==='a'?m.a:r.penaltyWinner==='b'?m.b:null;
+  }
+  function knockoutMatch(round,index) {
+    if(round===0) {
+      const rows=standingsData().slice(0,8);
+      const pairings=[[0,7],[3,4],[1,6],[2,5]][index];
+      return {id:`k0-m${index}`,a:rows[pairings[0]]?.name||null,b:rows[pairings[1]]?.name||null};
+    }
+    return {id:`k${round}-m${index}`,a:knockoutWinner(round-1,index*2),b:knockoutWinner(round-1,index*2+1)};
+  }
+  function renderKnockout() {
+    const root=$('knockout-rounds');
+    if(!allGroupDone()) {
+      $('champion').classList.remove('show');
+      $('champion-name').textContent='';
+      root.innerHTML='<div class="empty-state">Knockout fixtures will appear here only after all league fixtures are completed or awarded by forfeit.</div>';
+      $('knockout-caption').textContent='Waiting for all league-stage results.';
+      return;
+    }
+    const rows=standingsData();
+    if(rows.length<2){root.innerHTML='<div class="empty-state">At least two players are needed for the knockout stage.</div>';return;}
+    const names=['Quarter-finals','Semi-finals','Final'];
+    const counts=[4,2,1]; root.innerHTML='';
+    names.forEach((name,r)=>{
+      const section=document.createElement('section');section.className='round';
+      let cards='';
+      for(let i=0;i<counts[r];i++){
+        const m=knockoutMatch(r,i);
+        cards+=m.a&&m.b?matchCard(m,true,`${name} · Match ${i+1}`):`<article class="match"><div class="match-label">${name} · Match ${i+1}</div><div class="team-name placeholder">Awaiting player</div></article>`;
+      }
+      section.innerHTML=`<div class="round-head"><h3>${name}</h3><span class="round-tag">${counts[r]} ${counts[r]===1?'match':'matches'} · Days ${KO_RANGES[r][0]}–${KO_RANGES[r][1]}</span></div>${cards}`;
+      root.appendChild(section);
+    });
+    $('knockout-caption').textContent='League stage complete · top eight qualify based on points, goal difference and goals scored.';
+    const champ=knockoutWinner(2,0);
+    $('champion').classList.toggle('show',!!champ);
+    $('champion-name').textContent=champ||'';
+  }
+  function renderResults() {
+    const items=[];
+    for(const d of state.schedule||[]) for(const m of d.fixtures) {
+      const r=state.results[m.id]; if(!r)continue;
+      items.push(r.forfeitWinner?`<div class="result-row"><span>${esc(m.a)} vs ${esc(m.b)} · Day ${d.day}</span><strong>${esc(r.forfeitWinner==='a'?m.a:m.b)} W/O</strong></div>`:
+        `<div class="result-row"><span>${esc(m.a)} vs ${esc(m.b)} · Day ${d.day}</span><strong>${r.aScore} - ${r.bScore}</strong></div>`);
+    }
+    $('results-caption').textContent=items.length?`${items.length} league results`:'No matches yet';
+    $('results-list').innerHTML=items.join('')||'<div class="subtle">Results will appear here as you enter scores.</div>';
+  }
+  function updateClock() {
+    if(state.schedule&&currentDay()!==shownDay) renderMatchdays();
+    if(!state.startedAt){$('tournament-clock').innerHTML='The whole tournament lasts <strong>5 weeks</strong> from the start: league on Days 1–28, quarter-finals on Days 29–31, semi-finals on Days 32–33 and the final on Days 34–35.';return;}
+    const end=state.startedAt+TOTAL_DAYS*86400000, left=end-nowT();
+    if(left<=0)$('tournament-clock').innerHTML='<strong>⏰ Five-week deadline reached.</strong> Settle any remaining fixtures by confirming a forfeit for the absent player.';
+    else {
+      const day=currentDay();
+      const phase=day<=LEAGUE_DAYS?'league stage':day<=KO_RANGES[0][1]?'quarter-finals':day<=KO_RANGES[1][1]?'semi-finals':'final';
+      const d=Math.floor(left/86400000),h=Math.floor(left%86400000/3600000),m=Math.floor(left%3600000/60000);
+      $('tournament-clock').innerHTML=`${state.pausedAt?'<strong>⏸ Tournament paused</strong> — the clock is frozen and scores are locked until the host resumes. ':''}<strong>5-week tournament:</strong> ${d}d ${h}h ${m}m remaining · Week ${Math.ceil(day/7)} · Day ${day} of ${TOTAL_DAYS} (${phase}).`;
+    }
+  }
+  function syncPlayersInput() { $('players-input').value=state.players.join('\n'); }
+  function render() {
+    $('player-count').textContent=state.players.length;
+    $('roster-caption').textContent=`${state.players.length} entrants`;
+    $('pause-button').textContent=state.pausedAt?'▶ Resume tournament (host only)':'⏸ Pause tournament (host only)';
+    renderMatchdays(); renderKnockout(); renderStandings(); renderResults(); updateClock();
+    const played=Object.keys(state.results).length;
+    $('played-count').textContent=played;
+    $('remaining-count').textContent=Math.max(0,(state.schedule||[]).reduce((n,d)=>n+d.fixtures.length,0)-played);
+    $('tournament-status').textContent=!state.schedule?'Not started':state.pausedAt?'Paused':allGroupDone()?'Knockout stage':played?'In play':'Ready';
+    $('bracket-caption').textContent=state.schedule?`${state.players.length} players · ${state.schedule.length} league days · ${played} league fixtures completed.`:'Save your player list, then start the tournament.';
+  }
+  function savePlayers() {
+    if(!isHost) return;
+    const names=cleanNames($('players-input').value.split(/\r?\n/));
+    if(names.length<2){$('notice').textContent='Add at least two different players.';return;}
+    if(state.schedule&&!confirm('Changing the player list clears the schedule and all results. Continue?'))return;
+    state={players:names,schedule:null,results:{},knockoutResults:{},startedAt:null,pausedAt:null};persist();syncPlayersInput();render();
+    $('notice').textContent=`${names.length} players saved.`;
+  }
+  function drawTournament() {
+    if(!isHost) return;
+    const names=cleanNames($('players-input').value.split(/\r?\n/));
+    if(names.length<2){$('notice').textContent='Add at least two different players before starting.';return;}
+    if(state.schedule&&!confirm('Create a new schedule? This clears all current results.'))return;
+    state={players:names,schedule:makeSchedule(names),results:{},knockoutResults:{},startedAt:nowMs(),pausedAt:null};
+    persist();syncPlayersInput();render();$('notice').textContent='Five-week schedule created: league on Days 1–28, knockout in week 5. The knockout stays empty until every league fixture is settled.';
+  }
+  function resetBracket() {
+    if(!isHost) return;
+    if(!state.schedule){$('notice').textContent='There is no schedule to reset yet.';return;}
+    if(!confirm('Reset the schedule and remove all results? Your player list will be kept.'))return;
+    state.schedule=null;state.results={};state.knockoutResults={};state.startedAt=null;state.pausedAt=null;persist();render();
+    $('notice').textContent='Schedule reset. Your player list is still saved.';
+  }
+  function handleSubmit(event) {
+    if(!isHost){event.preventDefault();return;}
+    if(state.pausedAt&&event.target.closest('.forfeit-form, .score-form')){
+      event.preventDefault();$('notice').textContent='The tournament is paused. The host must resume it before scores or forfeits can be entered.';return;
+    }
+    const ff=event.target.closest('.forfeit-form');
+    if(ff) {
+      event.preventDefault();
+      const absent=ff.elements.absent.value;if(!absent){$('notice').textContent='Select which player did not attend.';return;}
+      const id=ff.dataset.forfeit, ko=ff.dataset.knockout==='true';
+      const m=ko?(()=>{const [r,i]=id.match(/^k(\d+)-m(\d+)$/).slice(1).map(Number);return knockoutMatch(r,i);})():groupMatch(id);
+      if(!m||!m.a||!m.b)return;
+      if(!confirm(`Confirm ${absent==='a'?m.a:m.b} did not attend and award the match to their opponent?`))return;
+      const winner=absent==='a'?'b':'a';
+      if(ko)state.knockoutResults[id]={forfeitWinner:winner,absentPlayer:absent==='a'?m.a:m.b};
+      else state.results[id]={forfeitWinner:winner,absentPlayer:absent==='a'?m.a:m.b};
+      persist();render();$('notice').textContent='Forfeit recorded.';
+      return;
+    }
+    const form=event.target.closest('.score-form');if(!form)return;
+    event.preventDefault();
+    const ar=form.elements.aScore.value,br=form.elements.bScore.value,a=Number(ar),b=Number(br),ko=form.dataset.knockout==='true';
+    if(ar===''||br===''||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>99||b>99){$('notice').textContent='Enter whole-number scores from 0 to 99.';return;}
+    const penalty=form.elements.penaltyWinner?.value||'';
+    if(ko&&a===b&&!penalty){$('notice').textContent='The knockout score is level. Select the penalty winner.';return;}
+    const id=form.dataset.score;
+    if(ko)state.knockoutResults[id]={aScore:a,bScore:b,penaltyWinner:a===b?penalty:null};
+    else state.results[id]={aScore:a,bScore:b};
+    persist();render();$('notice').textContent='Score saved.';
+  }
+
+  // ---- Host login ----
+  function updateHostUI() {
+    document.body.classList.toggle('is-host',isHost);
+    $('login-out').hidden=isHost; $('login-in').hidden=!isHost;
+    $('players-input').readOnly=!isHost;
+    $('host-hint').textContent=isHost
+      ?'You are the host: you can start, pause and reset the tournament and enter scores. Everyone else just watches.'
+      :'Viewing only. Everyone sees the same live tournament; only the host can change it.';
+  }
+  async function login() {
+    const email=$('host-email').value.trim(), pw=$('host-pass').value;
+    if(!auth){$('notice').textContent='Live database unavailable. Refresh the page.';return;}
+    if(!email||!pw){$('notice').textContent='Enter the host email and password.';return;}
+    try { await auth.signInWithEmailAndPassword(email,pw); $('host-pass').value=''; $('notice').textContent='Logged in as host.'; }
+    catch(_) { $('notice').textContent='Login failed. Check the email and password.'; }
+  }
+  function onPause() {
+    if(!isHost) return;
+    if(!state.schedule){$('notice').textContent='Start the tournament before pausing it.';return;}
+    if(state.pausedAt) {
+      state.startedAt+=nowMs()-state.pausedAt; state.pausedAt=null; // shift the start so no time is lost
+      $('notice').textContent='Tournament resumed. The clock is running again.';
+    } else {
+      state.pausedAt=nowMs();
+      $('notice').textContent='Tournament paused. The clock is frozen and no new matchdays will unlock.';
+    }
+    persist(); render();
+  }
+
+  $('save-players').addEventListener('click',savePlayers);
+  $('draw-button').addEventListener('click',drawTournament);
+  $('reset-button').addEventListener('click',resetBracket);
+  $('pause-button').addEventListener('click',onPause);
+  $('login-btn').addEventListener('click',login);
+  $('logout-btn').addEventListener('click',()=>{ if(auth) auth.signOut(); });
+  $('host-pass').addEventListener('keydown',e=>{ if(e.key==='Enter') login(); });
+  $('knockout-rounds').addEventListener('input',e=>{
+    const f=e.target.closest('.score-form'), wrap=f&&f.querySelector('.penalty-wrap'); if(!wrap)return;
+    const a=f.elements.aScore.value,b=f.elements.bScore.value;
+    wrap.classList.toggle('show',a!==''&&b!==''&&Number(a)===Number(b));
+  });
+  $('matchdays').addEventListener('submit',handleSubmit);
+  $('knockout-rounds').addEventListener('submit',handleSubmit);
+  syncPlayersInput(); updateHostUI(); render(); setInterval(updateClock,60000);
+  if(db) {
+    db.ref('.info/serverTimeOffset').on('value',snap=>{ serverOffset=snap.val()||0; });
+    db.ref('tournament/state').on('value',snap=>{
+      applyRemote(snap.val());
+      if(!isHost||!loaded) syncPlayersInput(); // don't overwrite the host's unsaved edits
+      loaded=true;
+      $('save-status').textContent='Live · synced';
+      render();
+    },()=>{ $('save-status').textContent='Cannot reach the database'; });
+    auth.onAuthStateChanged(user=>{
+      isHost=!!user; $('host-who').textContent=user?('Signed in as '+user.email):'';
+      updateHostUI(); if(!isHost) syncPlayersInput(); render();
+    });
+  } else {
+    $('save-status').textContent='Live sync unavailable';
+    $('notice').textContent='Could not load the live database. Check your internet connection and refresh the page.';
+  }
+})();
+</script>
+</body>
+</html>
